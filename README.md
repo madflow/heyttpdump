@@ -110,7 +110,26 @@ sh scripts/test-container.sh heyttpdump:test
 ```
 
 The smoke test uses a disposable Docker volume and verifies persistence across container
-recreation. CI also scans the image and audits dependencies before publishing/signing.
+recreation. CI smoke-tests the image on native amd64 and arm64 runners and audits
+dependencies before publishing.
+
+GHCR publishes `ghcr.io/madflow/heyttpdump:main` and semver release tags for
+`linux/amd64` and `linux/arm64`. Docker selects the native image automatically.
+Raspberry Pi deployments require a 64-bit OS and Docker engine; 32-bit ARM is not
+supported.
+
+After the updated `main` image is published, remove any `platform: linux/amd64`
+override from your existing Compose service (named `statsapi` in this example),
+then pull and recreate it:
+
+```sh
+docker compose pull statsapi
+docker compose up -d --force-recreate statsapi
+```
+
+Keep the existing `/app/data` mount. Do not remove the data volume. On the Pi,
+`docker compose exec -T statsapi node -p process.arch` should report `arm64`, and
+`docker compose ps statsapi` should show the service as healthy once startup completes.
 
 ## Architecture
 

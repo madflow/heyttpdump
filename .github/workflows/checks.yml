@@ -27,12 +27,36 @@ jobs:
       - run: git diff --exit-code -- apps/api/worker-configuration.d.ts apps/dump/worker-configuration.d.ts apps/web/src/worker-configuration.d.ts
       - run: pnpm cloudflare:test
       - run: pnpm audit --audit-level=high
+
+  container:
+    name: Container (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
+          platforms: linux/${{ matrix.arch }}
           tags: heyttpdump:test
-          cache-from: type=gha,scope=checks
-          cache-to: type=gha,mode=max,scope=checks
-      - run: sh scripts/test-container.sh heyttpdump:test
+          cache-from: type=gha,scope=checks-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=checks-${{ matrix.arch }}
+      - name: Verify image platform and smoke-test container
+        env:
+          EXPECTED_PLATFORM: linux/${{ matrix.arch }}
+        run: |
+          actual=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' heyttpdump:test)
+          if [ "$actual" != "$EXPECTED_PLATFORM" ]; then
+            echo "Expected $EXPECTED_PLATFORM, got $actual" >&2
+            exit 1
+          fi
+          sh scripts/test-container.sh heyttpdump:test
