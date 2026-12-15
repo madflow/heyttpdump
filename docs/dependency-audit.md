@@ -9,6 +9,15 @@ agent content, not application dependencies. Approving them caused clean contain
 installs to fail with `ERR_PNPM_NO_AGENT_SKILLS_DIR` because Docker has no agent
 skills directory. No agent directories need to be copied into the image.
 
+## WebSocket dependency security fix
+
+CI blocked Docker publishing on [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+The Cloudflare Vite plugin and both Miniflare versions pin `ws` to `8.21.0`.
+A workspace override selects patched `8.23.0` for affected `ws` 8.x dependencies.
+It satisfies the oRPC server's optional `ws` peer range. Remove the override when
+all dependency paths resolve to patched releases without it. The audit gate
+remains enabled.
+
 ## Miniflare beta / Undici security fix
 
 CI's dependency audit reported eight Undici advisories (four high, four moderate)

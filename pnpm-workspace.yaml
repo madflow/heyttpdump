@@ -5,6 +5,7 @@ engineStrict: true
 strictPeerDependencies: true
 overrides:
   "miniflare>undici": 7.30.1
+  "ws@>=8.0.0 <8.23.0": 8.23.0
 allowBuilds:
   esbuild: true
   workerd: true
