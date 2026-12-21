@@ -33,7 +33,7 @@ permissions:
 catalog:
   "@cloudflare/vite-plugin": 1.63.1
   "@cloudflare/workers-types": 5.20261011.1
-  "@hono/node-server": 2.1.4
+  "@hono/node-server": 2.1.6
   "@orpc/client": 1.15.5
   "@orpc/contract": 1.15.5
   "@orpc/server": 1.15.5
