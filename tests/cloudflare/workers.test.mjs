@@ -10,14 +10,22 @@ import { repositoryContract } from "../dist/repository-contract.js";
 
 const deleteHeaders = { "content-type": "application/json" };
 const common = { modules: true, compatibilityDate: "2026-04-01" };
-const webRoot = "apps/web/dist/cloudflare/server";
+const webOutput = "apps/web/.cloudflare/output/v1/workers/default";
+const webConfig = JSON.parse(await readFile(`${webOutput}/worker.config.json`, "utf8"));
+const webBundle = `${webOutput}/bundle`;
 const webModules = [
-  "server.js",
-  ...readdirSync(`${webRoot}/assets`)
-    .filter((name) => name.endsWith(".js"))
-    .map((name) => `assets/${name}`),
-].map((name) => ({ type: "ESModule", path: `${webRoot}/${name}` }));
-const webSource = { modules: webModules, modulesRoot: webRoot };
+  webConfig.manifest.mainModule,
+  ...readdirSync(webBundle, { recursive: true }).filter(
+    (path) => path.endsWith(".js") && path !== webConfig.manifest.mainModule,
+  ),
+].map((path) => ({ type: "ESModule", path: `${webBundle}/${path}` }));
+const webSource = {
+  modules: webModules,
+  modulesRoot: webBundle,
+  compatibilityDate: webConfig.compatibilityDate,
+  compatibilityFlags: webConfig.compatibilityFlags,
+};
+const webAssets = { directory: `${webOutput}/assets`, binding: "ASSETS" };
 const migration = await readFile(
   new URL("../../apps/api/migrations/0001_requests.sql", import.meta.url),
   "utf8",
@@ -31,13 +39,8 @@ function workers() {
           ...common,
           ...webSource,
           name: "web",
-          compatibilityFlags: ["nodejs_compat"],
           serviceBindings: { API: "api" },
-          assets: {
-            directory: "apps/web/dist/cloudflare/client",
-            binding: "ASSETS",
-            routerConfig: { has_user_worker: true },
-          },
+          assets: { ...webAssets, routerConfig: { has_user_worker: true } },
         },
         {
           ...common,
@@ -192,16 +195,14 @@ test("Worker missing bindings and backend failures are explicit", async (t) => {
           ...common,
           ...webSource,
           name: "broken-web",
-          compatibilityFlags: ["nodejs_compat"],
           serviceBindings: { API: () => new Response("Unavailable", { status: 503 }) },
-          assets: { directory: "apps/web/dist/cloudflare/client", binding: "ASSETS" },
+          assets: webAssets,
         },
         {
           ...common,
           ...webSource,
           name: "missing-web",
-          compatibilityFlags: ["nodejs_compat"],
-          assets: { directory: "apps/web/dist/cloudflare/client", binding: "ASSETS" },
+          assets: webAssets,
         },
       ],
     }),
@@ -270,6 +271,16 @@ test("D1 conversion preserves timestamps, ordering, malformed-header fallback, a
   assert.deepEqual(rows[0].payload.headers, { "x-test": "value" });
   assert.deepEqual(rows[1].payload.headers, {});
   assert.equal((await repository.createRequest(rows[0].payload)).id, 43);
+});
+
+test("web Build Output retains its Worker name and bindings", () => {
+  assert.equal(webConfig.name, "heyttpdump-web");
+  assert.equal(webConfig.workersDev, true);
+  assert.equal(webConfig.previewUrls, true);
+  assert.deepEqual(webConfig.env, {
+    API: { type: "worker", worker: "heyttpdump-api" },
+    ASSETS: { type: "assets" },
+  });
 });
 
 test("API has no public routes or preview URLs", async () => {

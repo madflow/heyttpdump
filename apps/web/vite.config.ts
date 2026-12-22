@@ -8,7 +8,7 @@ import { defineConfig } from "vite";
 const isCloudflare = process.env.DEPLOY_TARGET === "cloudflare";
 
 export default defineConfig({
-  build: { outDir: isCloudflare ? "dist/cloudflare" : "dist/node" },
+  build: isCloudflare ? {} : { outDir: "dist/node" },
   // Keep workspace imports at their package boundary so their runtime dependencies
   // resolve from that package in production-only installations.
   ssr: isCloudflare ? {} : { external: ["@repo/orpc"] },
@@ -21,23 +21,25 @@ export default defineConfig({
         }
       : {},
   },
-  environments: {
-    ssr: {
-      build: {
-        outDir: isCloudflare ? "dist/cloudflare/server" : "dist/node/server",
-        rolldownOptions: { output: { entryFileNames: "server.js" } },
+  environments: isCloudflare
+    ? {}
+    : {
+        ssr: {
+          build: {
+            outDir: "dist/node/server",
+            rolldownOptions: { output: { entryFileNames: "server.js" } },
+          },
+        },
       },
-    },
-  },
   plugins: [
     ...(isCloudflare
       ? [
           cloudflare({
-            configPath: "wrangler.jsonc",
+            types: { generate: false },
             viteEnvironment: { name: "ssr" },
             remoteBindings: false,
             persistState: {
-              path: fileURLToPath(new URL("../../.cloudflare/state", import.meta.url)),
+              path: fileURLToPath(new URL("../../.cloudflare/web-state", import.meta.url)),
             },
             inspectorPort: 9232,
           }),

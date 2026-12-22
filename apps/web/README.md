@@ -19,9 +19,9 @@ all three services. `API_URL` is server-only and read at runtime, defaulting to
 Deletion requires JSON and rejects mismatched supplied origins.
 
 Node output is `dist/node`, including its production entry, server bundle, and
-client assets. Explicit `DEPLOY_TARGET=cloudflare` builds write `dist/cloudflare`.
-The Cloudflare Vite plugin generates `dist/cloudflare/server/wrangler.json`; use
-that configuration for production Worker preview/deployment. Worker backend calls
+client assets. With `DEPLOY_TARGET=cloudflare`, the Cloudflare Vite plugin v2 reads
+`cloudflare.config.ts` and writes `.cloudflare/output/v1/` for Vite preview and
+`cf deploy --prebuilt`. Worker backend calls
 use the private `API` service binding, never a public backend URL.
 
 `#lib/*` imports are declared in `package.json`. Components use typed React state,

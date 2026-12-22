@@ -109,8 +109,16 @@ export async function deploy({
   execute(["cloudflare:migrate:remote"]);
   wrangler("deploy", "-c", "apps/api/wrangler.jsonc");
   wrangler("deploy", "-c", "apps/dump/wrangler.jsonc");
-  wrangler("deploy", "-c", "apps/web/dist/cloudflare/server/wrangler.json");
-  console.log("Deployment complete. Use the web and capture URLs printed by Wrangler.");
+  execute([
+    "--filter",
+    "heyttpdump-web",
+    "exec",
+    "cf",
+    "deploy",
+    "--prebuilt",
+    "--provision=false",
+  ]);
+  console.log("Deployment complete. Use the web and capture URLs printed above.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

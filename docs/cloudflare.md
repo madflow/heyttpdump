@@ -41,8 +41,9 @@ pnpm cloudflare:dev
 No frontend production build or credentials are needed. The Cloudflare Vite plugin
 connects frontend oRPC calls to the API Worker via the same `API` binding used in
 production. Remote bindings are disabled in the Vite plugin.
-Wrangler connects local service bindings automatically; allow the API to start
-before making requests. Changes to migrations still require rerunning
+The scripts give Wrangler and Vite a shared local Worker registry at
+`.cloudflare/registry` so they can resolve service bindings across processes. Allow
+the API to start before making requests. Changes to migrations still require rerunning
 `pnpm cloudflare:migrate:local` and restarting the dev stack.
 
 For production-like local execution, use `pnpm cloudflare:preview` (or
@@ -50,8 +51,9 @@ For production-like local execution, use `pnpm cloudflare:preview` (or
 on local Workers using the same ports and data. It does not provide frontend HMR.
 Do not run dev and preview simultaneously; they use the same ports.
 
-Local storage is under `.cloudflare/state`, never `apps/api/db.sqlite`. Delete that
-ignored directory to reset local captures. Use the frontend and capture URLs, not
+D1 state is under `.cloudflare/state`, never `apps/api/db.sqlite`. Stop the local stack
+before deleting that ignored directory to reset captures. Dump and web use separate
+state directories to avoid concurrent access to local runtime files. Use the frontend and capture URLs, not
 the API URL; local API access is available only for debugging. The API's public
 Cloudflare endpoints remain disabled.
 
@@ -67,20 +69,17 @@ pnpm check
 
 Tests use temporary or in-memory D1 state, run the shared repository contract, and
 exercise capture → D1 → frontend → deletion through real local service bindings.
-Wrangler migration tracking and repeat application are also checked. Generated
-binding declarations are checked in; rerun `cloudflare:types` after changing configs.
-The type-generation script omits Wrangler's conditional import of the generated
-frontend entry point and its source hash so clean and built checkouts produce
-identical `WebEnv` declarations and `checkJs` does not follow compiled output.
-Wrangler state and bundle artifacts are ignored.
+Wrangler migration tracking and repeat application are also checked. Rerun
+`cloudflare:types` after changing the API or dump Wrangler configs. Web binding types
+are inferred directly from `apps/web/cloudflare.config.ts`.
 
 The default `pnpm build` writes `apps/web/dist/node`; its Hono production entry is
-`dist/node/main.js`. `DEPLOY_TARGET=cloudflare` writes `apps/web/dist/cloudflare`,
-with a generated deployment configuration at `dist/cloudflare/server/wrangler.json`.
-Build, dry-run, preview, and deploy scripts use that configuration rather than the
-source configuration, so compiled Worker modules and client assets stay aligned.
-Outputs are separate and neither build overwrites the other. Route generation is
-shared; avoid simultaneous builds in a single working tree.
+`dist/node/main.js`. With `DEPLOY_TARGET=cloudflare`, the Vite plugin v2 reads
+`apps/web/cloudflare.config.ts` and writes the frontend Worker and assets to
+`apps/web/.cloudflare/output/v1/`. Vite preview and `cf deploy --prebuilt` consume
+that build output. API and dump continue to use Wrangler. Outputs are separate
+and neither build overwrites the other. Route generation is shared; avoid
+simultaneous builds in a single working tree.
 
 The Worker helper reads bindings via `cloudflare:workers`. Vite selects this
 server-only helper for the Cloudflare target; Node reads `process.env.API_URL` at
@@ -110,9 +109,14 @@ Reruns reuse the database; a configured name/ID mismatch aborts rather than repl
 Review the saved config before committing it. A failed step stops deployment; already
 applied migrations or deployed Workers are not rolled back. Rerun after fixing the error.
 
+Use a `CLOUDFLARE_API_TOKEN` with Workers and D1 permissions to authenticate both
+Wrangler and `cf`. For interactive OAuth, authenticate the frontend CLI first with
+`pnpm --filter heyttpdump-web exec cf auth login`; the deploy script offers Wrangler
+login separately if needed.
+
 For CI, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` via your secret manager,
 then run `pnpm cloudflare:deploy --yes`. This explicitly authorizes remote changes,
-including migrations. Never commit tokens. No remote commands run in checks CI.
+including migrations. Never commit tokens. CI checks only run local dry runs.
 
 ### Manual provisioning
 

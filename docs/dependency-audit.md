@@ -1,5 +1,14 @@
 # Dependency verification
 
+## Cloudflare frontend tooling v2
+
+The Vite plugin stays at `2.2.2`. It uses `cloudflare.config.ts` and emits Cloudflare
+Build Output instead of a generated Wrangler config. The web workspace pins
+`cf@1.3.0` for the typed config and prebuilt deployments. Its published Node
+requirement is `>=22.19.0`; it has no peer dependencies and is compatible with Node 26.
+pnpm recorded an exact-version release-age exception for the new package. The API
+and capture Workers still use Wrangler. No new dependency build approvals were added.
+
 ## Docker installation fix
 
 Both Docker stages now install pnpm `12.16.1`, matching `package.json` instead of

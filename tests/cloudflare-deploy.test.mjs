@@ -48,7 +48,7 @@ test("deploy creates D1, preserves JSONC, migrates, and deploys in order", async
     "cloudflare:migrate:remote",
     "exec wrangler deploy -c apps/api/wrangler.jsonc",
     "exec wrangler deploy -c apps/dump/wrangler.jsonc",
-    "exec wrangler deploy -c apps/web/dist/cloudflare/server/wrangler.json",
+    "--filter heyttpdump-web exec cf deploy --prebuilt --provision=false",
   ]);
   assert.match(await readFile(f.config, "utf8"), /keep comment/);
   assert.ok((await readFile(f.config, "utf8")).includes(uuid));

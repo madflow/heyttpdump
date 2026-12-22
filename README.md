@@ -79,8 +79,9 @@ To provision D1, migrate, and deploy all three Workers in one command:
 CLOUDFLARE_ACCOUNT_ID=your-account-id pnpm cloudflare:deploy
 ```
 
-The script asks for confirmation and offers Wrangler login if needed. For CI, supply
-`CLOUDFLARE_API_TOKEN` and add `--yes`. The public UI has no authentication.
+The script asks for confirmation. Supply `CLOUDFLARE_API_TOKEN` to authenticate both
+Wrangler and `cf` (see below for interactive login); add `--yes` for CI. The public UI
+has no authentication.
 
 See [Cloudflare deployment](docs/cloudflare.md) for local development, provisioning,
 migrations, deployment, verification, and the unauthenticated-access warning.

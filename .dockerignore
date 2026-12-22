@@ -8,7 +8,7 @@
 **/.tanstack
 **/routeTree.gen.ts
 **/.vite
-.cloudflare
+**/.cloudflare
 **/.wrangler
 **/.dev.vars
 **/.dev.vars.*
