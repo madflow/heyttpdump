@@ -3,40 +3,19 @@ packages:
   - packages/*
 engineStrict: true
 strictPeerDependencies: true
-overrides:
-  "miniflare>undici": 7.30.1
-  "ws@>=8.0.0 <8.23.0": 8.23.0
 allowBuilds:
   esbuild: true
   workerd: true
-minimumReleaseAgeExclude:
-  - "@tanstack/react-router@1.170.44"
-  - "@tanstack/react-start-client@1.168.42"
-  - "@tanstack/react-start-rsc@0.1.62"
-  - "@tanstack/react-start-server@1.167.49"
-  - "@tanstack/react-start@1.169.1"
-  - "@tanstack/router-core@1.171.37"
-  - "@tanstack/router-generator@1.167.43"
-  - "@tanstack/router-plugin@1.168.45"
-  - "@tanstack/start-client-core@1.170.37"
-  - "@tanstack/start-plugin-core@1.171.52"
-  - "@tanstack/start-server-core@1.169.42"
-  - "@tanstack/start-storage-context@1.167.39"
-  - "@vitest/mocker@5.0.4"
-  - "@vitest/spy@5.0.4"
-  - lucide-react@1.56.0
-  - vitest@5.0.4
-  - miniflare@5.20261104.0-beta
 permissions:
   "@tanstack/react-start":
-    skills: false
+    skills: true
 catalog:
-  "@cloudflare/vite-plugin": 1.63.1
+  "@cloudflare/vite-plugin": 2.2.2
   "@cloudflare/workers-types": 5.20261011.1
-  "@hono/node-server": 2.1.4
-  "@orpc/client": 1.15.5
-  "@orpc/contract": 1.15.5
-  "@orpc/server": 1.15.5
+  "@hono/node-server": 2.1.13
+  "@orpc/client": 1.17.4
+  "@orpc/contract": 1.17.4
+  "@orpc/server": 1.17.4
   "@tailwindcss/vite": 4.3.3
   "@tanstack/react-router": 1.170.44
   "@tanstack/react-start": 1.169.1
@@ -48,10 +27,10 @@ catalog:
   "@types/react-dom": 19.3.0
   "@vitejs/plugin-react": 6.1.2
   concurrently: 10.0.6
-  hono: 4.13.13
+  hono: 4.13.16
   jsdom: 30.1.2
   lucide-react: 1.56.0
-  miniflare: 5.20261104.0-beta
+  miniflare: 5.20261217.1
   oxfmt: 0.76.0
   oxlint: 1.91.0
   react: 19.3.0
@@ -60,6 +39,14 @@ catalog:
   tsx: 4.23.15
   typescript: 6.0.3
   valibot: 1.5.0
-  vite: 8.3.4
+  vite: 8.3.7
   vitest: 5.0.4
-  wrangler: 4.149.0
+  wrangler: 4.176.2
+minimumReleaseAgeExclude:
+  - "@cloudflare/workers-utils@0.67.1"
+  - miniflare@5.20261217.1
+  - wrangler@4.176.2
+  - "@cloudflare/build-output-utils@1.0.5"
+  - "@cloudflare/config@1.3.1"
+  - "@cloudflare/runtime-types@1.0.8"
+  - "@cloudflare/vite-plugin@2.2.2"
