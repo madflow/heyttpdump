@@ -16,7 +16,7 @@ catalog:
   "@orpc/client": 1.17.4
   "@orpc/contract": 1.17.4
   "@orpc/server": 1.17.4
-  "@tailwindcss/vite": 4.3.3
+  "@tailwindcss/vite": 4.3.5
   "@tanstack/react-router": 1.170.44
   "@tanstack/react-start": 1.169.1
   "@tanstack/router-generator": 1.167.43
@@ -36,7 +36,7 @@ catalog:
   oxlint: 1.91.0
   react: 19.3.1
   react-dom: 19.3.1
-  tailwindcss: 4.3.3
+  tailwindcss: 4.3.5
   tsx: 4.23.15
   typescript: 6.0.3
   valibot: 1.5.0
