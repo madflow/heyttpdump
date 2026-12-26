@@ -171,8 +171,8 @@ catalogs:
       specifier: 5.20261217.1
       version: 5.20261217.1
     '@hono/node-server':
-      specifier: 2.1.13
-      version: 2.1.13
+      specifier: 2.2.0
+      version: 2.2.0
     '@orpc/client':
       specifier: 1.17.4
       version: 1.17.4
@@ -306,7 +306,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.13(hono@4.13.28)
+        version: 2.2.0(hono@4.13.28)
       '@orpc/server':
         specifier: 'catalog:'
         version: 1.17.4(ws@8.23.1)
@@ -321,7 +321,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.13(hono@4.13.28)
+        version: 2.2.0(hono@4.13.28)
       '@repo/orpc':
         specifier: workspace:*
         version: link:../../packages/orpc
@@ -333,7 +333,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.13(hono@4.13.28)
+        version: 2.2.0(hono@4.13.28)
       '@repo/orpc':
         specifier: workspace:*
         version: link:../../packages/orpc
@@ -783,9 +783,9 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@hono/node-server@2.1.13':
-    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
-    engines: {node: '>=20'}
+  '@hono/node-server@2.2.0':
+    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
@@ -3055,7 +3055,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@hono/node-server@2.1.13(hono@4.13.28)':
+  '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
       hono: 4.13.28
 
