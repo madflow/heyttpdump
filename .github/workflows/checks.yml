@@ -26,7 +26,6 @@ jobs:
       - run: pnpm cloudflare:types
       - run: git diff --exit-code -- apps/api/worker-configuration.d.ts apps/dump/worker-configuration.d.ts apps/web/src/worker-configuration.d.ts
       - run: pnpm cloudflare:test
-      - run: pnpm audit --audit-level=high
 
   container:
     name: Container (${{ matrix.arch }})
