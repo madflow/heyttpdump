@@ -6,10 +6,10 @@
     "node": "26.11.1"
   },
   "scripts": {
-    "dev": "tsx watch --include '../../packages/orpc/dist/**/*.js' main.ts",
+    "dev": "node --watch main.ts",
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
-    "migrate": "tsx migrate.ts",
+    "migrate": "node migrate.ts",
     "start": "node dist/main.js"
   },
   "dependencies": {
